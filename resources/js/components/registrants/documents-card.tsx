@@ -1,6 +1,8 @@
 import { FileArchive, FileText, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { DocumentSlotRow } from '@/components/portal/document-slot-row';
+import type { DocumentSlot } from '@/components/portal/document-slot-row';
 import { Button } from '@/components/ui/button';
 import { show as showDocument } from '@/routes/documents';
 import registrantRoutes from '@/routes/admin/registrants';
@@ -18,6 +20,7 @@ export type CommitteeDocuments = {
             name: string;
             size: number;
         }[];
+        slots: DocumentSlot[];
     }[];
     missing: string[];
     kip_number: string | null;
@@ -38,9 +41,14 @@ function formatSize(bytes: number): string {
 export function DocumentsCard({
     registrantId,
     documents,
+    canReplace = false,
+    maxKilobytes = 1024,
 }: {
     registrantId: number;
     documents: CommitteeDocuments;
+    /** Staff may upload a file or overwrite the one the parent sent. */
+    canReplace?: boolean;
+    maxKilobytes?: number;
 }) {
     return (
         <div className="grid gap-4">
@@ -76,7 +84,22 @@ export function DocumentsCard({
                                     <Badge variant="muted">Opsional</Badge>
                                 )}
                             </h3>
-                            {group.files.length === 0 ? (
+                            {canReplace ? (
+                                <ul className="grid divide-y divide-line">
+                                    {group.slots.map((slot) => (
+                                        <DocumentSlotRow
+                                            key={slot.slot}
+                                            uploadUrl={registrantRoutes.documents.store.url(
+                                                registrantId,
+                                            )}
+                                            type={group.type}
+                                            slot={slot}
+                                            maxKilobytes={maxKilobytes}
+                                            canEdit
+                                        />
+                                    ))}
+                                </ul>
+                            ) : group.files.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
                                     Belum diunggah
                                 </p>

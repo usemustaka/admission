@@ -12,7 +12,11 @@ import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { show } from '@/routes/portal/children';
-import { support } from '@/routes/portal/children/documents';
+import {
+    destroy as destroyDocument,
+    store as storeDocument,
+    support,
+} from '@/routes/portal/children/documents';
 import type { PortalRegistrant } from '@/types/portal';
 
 type DocumentGroup = {
@@ -94,7 +98,16 @@ export default function ChildDocuments({
                                         {group.slots.map((slot) => (
                                             <DocumentSlotRow
                                                 key={slot.slot}
-                                                registrantId={registrant.id}
+                                                uploadUrl={
+                                                    storeDocument(registrant.id)
+                                                        .url
+                                                }
+                                                removeUrl={(id) =>
+                                                    destroyDocument([
+                                                        registrant.id,
+                                                        id,
+                                                    ]).url
+                                                }
                                                 type={group.type}
                                                 slot={slot}
                                                 maxKilobytes={maxKilobytes}
@@ -123,7 +136,15 @@ export default function ChildDocuments({
                                     {group.slots.map((slot) => (
                                         <DocumentSlotRow
                                             key={slot.slot}
-                                            registrantId={registrant.id}
+                                            uploadUrl={
+                                                storeDocument(registrant.id).url
+                                            }
+                                            removeUrl={(id) =>
+                                                destroyDocument([
+                                                    registrant.id,
+                                                    id,
+                                                ]).url
+                                            }
                                             type={group.type}
                                             slot={slot}
                                             maxKilobytes={maxKilobytes}

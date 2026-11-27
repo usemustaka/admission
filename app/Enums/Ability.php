@@ -36,6 +36,8 @@ enum Ability: string
     case RegistrantPlace = 'admission::registrant.place';
     case RegistrantBypass = 'admission::registrant.bypass';
     case RegistrantDelete = 'admission::registrant.delete';
+    case RegistrantMoveWave = 'admission::registrant.move-wave';
+    case RegistrantDocumentReplace = 'admission::registrant.document-replace';
     case AnnouncementManage = 'admission::announcement.manage';
     case ScholarshipGrant = 'admission::scholarship.grant';
     case PaymentView = 'admission::payment.view';
@@ -85,7 +87,9 @@ enum Ability: string
             self::RegistrantAnnounce => 'Mengumumkan hasil pendaftar dan mencetak surat penerimaan',
             self::RegistrantPlace => 'Menempatkan pendaftar menjadi siswa',
             self::RegistrantBypass => 'Melompati alur status pendaftar dengan catatan',
-            self::RegistrantDelete => 'Menghapus pendaftar yang tidak valid (beserta akun orang tuanya bila tidak punya pendaftar lain)',
+            self::RegistrantDelete => 'Menghapus PERMANEN pendaftar yang tidak valid beserta berkas dan tagihannya (dan akun orang tuanya bila tidak punya pendaftar lain). Tidak bisa dikembalikan',
+            self::RegistrantMoveWave => 'Memindahkan pendaftar ke gelombang lain; aturan dan tagihan pendaftaran ikut berganti',
+            self::RegistrantDocumentReplace => 'Mengunggah dan menimpa berkas pendaftar atas nama orang tua',
             self::AnnouncementManage => 'Mengubah templat pengumuman',
             self::ScholarshipGrant => 'Memberikan beasiswa dan melihat anak yang berpotensi mendapatkannya',
             self::PaymentView => 'Melihat pembayaran',

@@ -39,6 +39,8 @@ export type RegistrantAbilities = {
     place: boolean;
     bypass: boolean;
     delete: boolean;
+    move_wave: boolean;
+    replace_document: boolean;
     /** Placed, and the staff member may undo the placement. */
     cancel_placement: boolean;
 };

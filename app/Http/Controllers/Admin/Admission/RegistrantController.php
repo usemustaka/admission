@@ -193,6 +193,9 @@ class RegistrantController extends Controller
                 'year' => $registrant->student->year?->name,
             ],
             'years' => Year::query()->orderByDesc('starts_on')->get()->map(fn (Year $year): array => ['value' => $year->id, 'label' => $year->name, 'is_active' => $year->is_active])->values(),
+            'waves' => $can['move_wave']
+                ? Wave::query()->whereKeyNot($registrant->wave_id)->orderByDesc('id')->get()->map(fn (Wave $wave): array => ['value' => $wave->id, 'label' => $wave->name])->values()
+                : [],
             'statuses' => collect(RegistrantStatus::cases())
                 ->reject(fn (RegistrantStatus $case): bool => $case === RegistrantStatus::Placed
                     || $case === $status

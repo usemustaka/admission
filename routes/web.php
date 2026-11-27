@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\Admission\RegistrantBulkController;
 use App\Http\Controllers\Admin\Admission\RegistrantController;
 use App\Http\Controllers\Admin\Admission\RegistrantDeleteController;
 use App\Http\Controllers\Admin\Admission\RegistrantDocumentArchiveController;
+use App\Http\Controllers\Admin\Admission\RegistrantDocumentReplaceController;
 use App\Http\Controllers\Admin\Admission\RegistrantExportController;
 use App\Http\Controllers\Admin\Admission\RegistrantLetterController;
 use App\Http\Controllers\Admin\Admission\RegistrantQuickViewController;
@@ -113,6 +114,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('registrants/export', RegistrantExportController::class)->name('registrants.export');
             Route::get('registrants/berkas', [RegistrantDocumentArchiveController::class, 'index'])->name('registrants.documents.archive');
             Route::get('registrants/{registrant}/berkas', [RegistrantDocumentArchiveController::class, 'show'])->name('registrants.documents.zip');
+            Route::post('registrants/{registrant}/berkas', [RegistrantDocumentReplaceController::class, 'store'])->name('registrants.documents.store');
             Route::get('registrants/{registrant}/surat', RegistrantLetterController::class)->name('registrants.letter');
             Route::get('registrants/{registrant}/kwitansi-lunas', SettlementReceiptController::class)->name('registrants.settlement-receipt');
             Route::post('registrants/bulk', RegistrantBulkController::class)->name('registrants.bulk');
@@ -130,6 +132,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('bypass', 'bypass')->name('bypass');
                 Route::post('announce', 'announce')->name('announce');
                 Route::post('place', 'place')->name('place');
+                Route::post('move-wave', 'moveWave')->name('move-wave');
                 Route::post('reset-password', 'resetPassword')->name('reset-password');
                 Route::post('set-password', 'setPassword')->name('set-password');
                 Route::post('scholarship', 'scholarship')->name('scholarship');

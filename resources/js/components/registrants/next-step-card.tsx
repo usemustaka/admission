@@ -3,6 +3,7 @@ import {
     ArrowLeftRight,
     ArrowRightLeft,
     BadgeCheck,
+    CalendarSync,
     CheckCircle2,
     CircleAlert,
     GraduationCap,
@@ -71,6 +72,7 @@ export function NextStepCard({
     onRevise,
     onPlace,
     onBypass,
+    onMoveWave,
     onDelete,
     onResolveIdentity,
     onRepointIdentity,
@@ -90,6 +92,7 @@ export function NextStepCard({
     onRevise: () => void;
     onPlace: () => void;
     onBypass: () => void;
+    onMoveWave: () => void;
     onDelete: () => void;
     onResolveIdentity: () => void;
     onRepointIdentity: () => void;
@@ -218,6 +221,12 @@ export function NextStepCard({
                             Ubah data
                         </Link>
                     </Button>
+                    {can.move_wave && (
+                        <Button variant="ghost" onClick={onMoveWave}>
+                            <CalendarSync />
+                            Pindah gelombang
+                        </Button>
+                    )}
                     {can.bypass && (
                         <Button variant="ghost" onClick={onBypass}>
                             <ArrowLeftRight />

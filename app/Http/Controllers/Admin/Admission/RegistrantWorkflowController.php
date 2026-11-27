@@ -7,6 +7,7 @@ use App\Actions\Admission\AnnounceRegistrant;
 use App\Actions\Admission\BypassRegistrantStatus;
 use App\Actions\Admission\ChooseExamSession;
 use App\Actions\Admission\GrantScholarship;
+use App\Actions\Admission\MoveRegistrantWave;
 use App\Actions\Admission\PlaceRegistrant;
 use App\Actions\Admission\RepointRegistrantIdentity;
 use App\Actions\Admission\RequestRevision;
@@ -23,6 +24,7 @@ use App\Http\Requests\Admin\Admission\GrantScholarshipRequest;
 use App\Http\Requests\Portal\ChooseExamSessionRequest;
 use App\Models\ExamSession;
 use App\Models\Registrant;
+use App\Models\Wave;
 use App\Models\Year;
 use App\Support\ParentAccount;
 use Illuminate\Http\RedirectResponse;
@@ -117,6 +119,22 @@ class RegistrantWorkflowController extends Controller
         $placeRegistrant->handle($registrant, $request->user(), Year::query()->findOrFail((int) $validated['year_id']), $validated['nis']);
 
         return $this->done('Siswa sudah ditempatkan.');
+    }
+
+    public function moveWave(Request $request, Registrant $registrant, MoveRegistrantWave $moveRegistrantWave): RedirectResponse
+    {
+        Gate::authorize('moveWave', $registrant);
+
+        $validated = $request->validate([
+            'wave_id' => ['required', 'integer', 'exists:waves,id'],
+            'reason' => ['required', 'string', 'max:500'],
+        ], [], ['wave_id' => 'Gelombang', 'reason' => 'Alasan']);
+
+        $wave = Wave::query()->findOrFail((int) $validated['wave_id']);
+
+        $moveRegistrantWave->handle($registrant, $wave, $request->user(), $validated['reason']);
+
+        return $this->done("Pendaftar dipindah ke gelombang {$wave->name}.");
     }
 
     public function resolveIdentity(Request $request, Registrant $registrant, ResolveIdentityReview $resolveIdentityReview): RedirectResponse

@@ -195,7 +195,7 @@ class RegistrantDocuments
                 continue;
             }
 
-            $groups[] = ['type' => $group['type'], 'label' => $group['label'], 'required' => $group['required'], 'max_files' => $group['max_files'], 'files' => $files];
+            $groups[] = ['type' => $group['type'], 'label' => $group['label'], 'required' => $group['required'], 'max_files' => $group['max_files'], 'files' => $files, 'slots' => $group['slots']];
         }
 
         return [

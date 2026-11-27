@@ -19,6 +19,7 @@ import { digitsOnly, NIK_LENGTH } from '@/lib/format';
 import { index as yearsIndex } from '@/routes/admin/years';
 import {
     bypass,
+    moveWave,
     place,
     repointIdentity,
     revise,
@@ -187,6 +188,78 @@ export function BypassDialog({
                         value={form.data.note}
                         onChange={(event) =>
                             form.setData('note', event.target.value)
+                        }
+                        {...control}
+                    />
+                )}
+            </FormField>
+        </DialogShell>
+    );
+}
+
+/**
+ * Moves the registration to another wave when the parent picked the wrong one. The ruleset and bills follow the new
+ * wave; the reason stays on the child's private notes.
+ */
+export function MoveWaveDialog({
+    registrantId,
+    open,
+    onOpenChange,
+    waves,
+    currentWave,
+}: DialogProps & { waves: Option[]; currentWave: string }) {
+    const form = useForm({ wave_id: '', reason: '' });
+    const errors = form.errors as Record<string, string>;
+
+    return (
+        <DialogShell
+            open={open}
+            onOpenChange={onOpenChange}
+            title="Pindah gelombang"
+            description={`Sekarang di ${currentWave}. Aturan pendaftaran dicari ulang untuk gelombang baru; kalau aturannya berbeda, tagihan diterbitkan ulang (hanya bisa selama belum ada pembayaran). Sesi ujian yang tidak tersedia di gelombang baru dilepas. Status dan berkas tetap.`}
+            submitLabel="Pindahkan"
+            processing={form.processing}
+            onSubmit={(event) => {
+                event.preventDefault();
+                form.post(moveWave(registrantId).url, {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        form.reset();
+                        onOpenChange(false);
+                    },
+                    onError: (errors) =>
+                        toastFirstError(
+                            errors,
+                            (key) => key === 'wave_id' || key === 'reason',
+                        ),
+                });
+            }}
+        >
+            <FormField
+                label="Pindah ke gelombang"
+                required
+                error={errors.wave_id}
+            >
+                {(control) => (
+                    <OptionSelect
+                        value={form.data.wave_id}
+                        onValueChange={(waveId) =>
+                            form.setData('wave_id', waveId)
+                        }
+                        options={waves}
+                        placeholder="Pilih gelombang"
+                        {...control}
+                    />
+                )}
+            </FormField>
+            <FormField label="Alasan" required error={errors.reason}>
+                {(control) => (
+                    <Textarea
+                        className="min-h-20"
+                        placeholder="Mis. orang tua salah memilih gelombang tahun ajaran berikutnya"
+                        value={form.data.reason}
+                        onChange={(event) =>
+                            form.setData('reason', event.target.value)
                         }
                         {...control}
                     />

@@ -45,6 +45,7 @@ import { ExamScoresForm } from '@/components/registrants/exam-scores-form';
 import { StatusTimeline } from '@/components/registrants/status-timeline';
 import {
     BypassDialog,
+    MoveWaveDialog,
     PlaceDialog,
     RepointIdentityDialog,
     ReviseDialog,
@@ -138,6 +139,7 @@ export default function RegistrantShow({
     announcement,
     student,
     years,
+    waves,
     statuses,
     settlement,
     can,
@@ -180,6 +182,7 @@ export default function RegistrantShow({
     } | null;
     student: { id: number; nis: string | null; year: string | null } | null;
     years: { value: number; label: string; is_active: boolean }[];
+    waves: Option[];
     statuses: Option[];
     settlement: { has_bill: boolean; paid: boolean };
     can: RegistrantAbilities;
@@ -206,6 +209,7 @@ export default function RegistrantShow({
 }) {
     const [revising, setRevising] = useState(false);
     const [bypassing, setBypassing] = useState(false);
+    const [movingWave, setMovingWave] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [placing, setPlacing] = useState(false);
     const [cancellingPlacement, setCancellingPlacement] = useState(false);
@@ -355,6 +359,7 @@ export default function RegistrantShow({
                             onRevise={() => setRevising(true)}
                             onPlace={() => setPlacing(true)}
                             onBypass={() => setBypassing(true)}
+                            onMoveWave={() => setMovingWave(true)}
                             onDelete={() => setDeleting(true)}
                             onResolveIdentity={() => setResolving(true)}
                             onRepointIdentity={() => setRepointing(true)}
@@ -601,6 +606,7 @@ export default function RegistrantShow({
                                 <DocumentsCard
                                     registrantId={registrant.id}
                                     documents={documents}
+                                    canReplace={can.replace_document}
                                 />
                             </SectionCard>
                         )}
@@ -631,6 +637,13 @@ export default function RegistrantShow({
                 onOpenChange={setDeleting}
                 registrantId={registrant.id}
                 name={registrant.child.name}
+            />
+            <MoveWaveDialog
+                registrantId={registrant.id}
+                open={movingWave}
+                onOpenChange={setMovingWave}
+                waves={waves}
+                currentWave={registrant.wave}
             />
             <BypassDialog
                 registrantId={registrant.id}

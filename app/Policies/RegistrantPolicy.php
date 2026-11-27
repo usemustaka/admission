@@ -51,6 +51,24 @@ class RegistrantPolicy
     }
 
     /**
+     * Moving a registration to another wave, which can swap its ruleset and bills. Only for those who may also manage it.
+     */
+    public function moveWave(User $user, Registrant $registrant): bool
+    {
+        return $this->manage($user) && $user->can(Ability::RegistrantMoveWave->value) && $registrant->status !== RegistrantStatus::Placed;
+    }
+
+    /**
+     * Uploading a file for the parent or overwriting one they sent. The files stay hidden while the NIK is unconfirmed.
+     */
+    public function replaceDocument(User $user, Registrant $registrant): bool
+    {
+        return $this->viewAny($user)
+            && $user->can(Ability::RegistrantDocumentReplace->value)
+            && ! $registrant->needs_identity_review;
+    }
+
+    /**
      * Turning an announced applicant into a student.
      */
     public function announce(User $user): bool

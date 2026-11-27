@@ -5,10 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { toastFirstError } from '@/hooks/use-flash-toast';
 import { show as showDocument } from '@/routes/documents';
-import {
-    destroy as destroyDocument,
-    store as storeDocument,
-} from '@/routes/portal/children/documents';
 
 export type DocumentSlot = {
     slot: number;
@@ -32,13 +28,17 @@ function formatSize(bytes: number): string {
  * sent as soon as it is picked, so there is no extra Save step on a phone.
  */
 export function DocumentSlotRow({
-    registrantId,
+    uploadUrl,
+    removeUrl,
     type,
     slot,
     maxKilobytes,
     canEdit,
 }: {
-    registrantId: number;
+    /** Where the picked file is posted. */
+    uploadUrl: string;
+    /** Where a file is deleted, by its id. Leave out when the file can only be replaced. */
+    removeUrl?: (documentId: number) => string;
     type: string;
     slot: DocumentSlot;
     maxKilobytes: number;
@@ -66,7 +66,7 @@ export function DocumentSlotRow({
         setTooBig(false);
         setBusy(true);
         router.post(
-            storeDocument(registrantId).url,
+            uploadUrl,
             { type, slot: slot.slot, file },
             {
                 forceFormData: true,
@@ -84,8 +84,12 @@ export function DocumentSlotRow({
     }
 
     function remove(id: number) {
+        if (!removeUrl) {
+            return;
+        }
+
         setBusy(true);
-        router.delete(destroyDocument([registrantId, id]).url, {
+        router.delete(removeUrl(id), {
             preserveScroll: true,
             onError: (errors) => toastFirstError(errors),
             onFinish: () => setBusy(false),
@@ -140,7 +144,7 @@ export function DocumentSlotRow({
                             {busy ? <Spinner /> : <Upload />}
                             {slot.document ? 'Ganti' : 'Unggah'}
                         </Button>
-                        {slot.document && (
+                        {slot.document && removeUrl && (
                             <Button
                                 type="button"
                                 size="icon"
